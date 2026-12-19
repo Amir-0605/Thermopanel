@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { FaXmark } from "react-icons/fa6";
 
 const prices = {
@@ -14,15 +14,12 @@ const CalculatorModal = ({ isOpen, onClose, selectedThickness }) => {
         if (!isOpen) setArea("");
     }, [isOpen]);
 
-    const total = useMemo(() => {
-        const value = Number(area);
-
-        if (!value || value <= 0) return 0;
-
-        return value * prices[selectedThickness];
-    }, [area, selectedThickness]);
-
     if (!isOpen) return null;
+
+    const value = Number(area);
+    const cost = value * prices[selectedThickness];
+    const isAreaValid = value > 0 && Number.isFinite(cost);
+    const total = isAreaValid ? cost : 0;
 
     const whatsappMessage = `Здравствуйте!
 
@@ -74,11 +71,19 @@ const CalculatorModal = ({ isOpen, onClose, selectedThickness }) => {
 
                     <input
                         type="number"
+                        step="any"
+                        aria-invalid={!isAreaValid}
+                        aria-describedby={isAreaValid ? undefined : "area-error"}
                         placeholder="Например: 120"
                         value={area}
                         onChange={(e) => setArea(e.target.value)}
                         className="w-full border mt-2 rounded-xl p-3 md:p-4 outline-none focus:border-orange-500"
                     />
+                    {!isAreaValid && (
+                        <p id="area-error" role="alert" className="mt-2 text-sm text-red-600">
+                            Пожалуйста, введите корректную площадь больше 0 м².
+                        </p>
+                    )}
 
                 </div>
 
@@ -107,12 +112,13 @@ const CalculatorModal = ({ isOpen, onClose, selectedThickness }) => {
                 </div>
 
                 <a
-                    href={`https://wa.me/77076483177?text=${encodeURIComponent(
+                    aria-disabled={!isAreaValid}
+                    href={isAreaValid ? `https://wa.me/77076483177?text=${encodeURIComponent(
                         whatsappMessage
-                    )}`}
+                    )}` : undefined}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-8 w-full bg-green-500 hover:bg-green-600 text-white py-4 rounded-xl flex justify-center items-center text-center font-semibold text-base sm:text-lg transition hover:scale-105"
+                    className="mt-8 w-full bg-green-500 hover:bg-green-600 text-white py-4 rounded-xl flex justify-center items-center text-center font-semibold text-base sm:text-lg transition hover:scale-105 aria-disabled:pointer-events-none aria-disabled:opacity-50"
                 >
                     Заказать через WhatsApp
                 </a>
