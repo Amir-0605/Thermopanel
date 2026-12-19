@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FaXmark } from "react-icons/fa6";
 
 const prices = {
@@ -8,13 +8,13 @@ const prices = {
 };
 
 const CalculatorModal = ({ isOpen, onClose, selectedThickness }) => {
-    const [area, setArea] = useState("");
-
-    useEffect(() => {
-        if (!isOpen) setArea("");
-    }, [isOpen]);
-
     if (!isOpen) return null;
+
+    return <CalculatorContent onClose={onClose} selectedThickness={selectedThickness} />;
+};
+
+const CalculatorContent = ({ onClose, selectedThickness }) => {
+    const [area, setArea] = useState("");
 
     const value = Number(area);
     const cost = value * prices[selectedThickness];
